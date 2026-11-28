@@ -74,7 +74,7 @@ jobs:
           cabal-version: ${{ env.CABAL_VERSION }}
 
       - name: Update Hackage index
-        run: cabal update
+        uses: ./.github/actions/update-hackage-index
 
       # Everything below builds from the sdist tarball, not the working
       # tree: it exercises the bare published bounds a Hackage consumer
@@ -170,7 +170,7 @@ jobs:
           cabal-version: ${{ env.CABAL_VERSION }}
 
       - name: Update Hackage index
-        run: cabal update
+        uses: ./.github/actions/update-hackage-index
 
       # Coverage builds from the working tree, not the sdist the build
       # job uses: the instrumented .mix/.tix paths then map straight onto
