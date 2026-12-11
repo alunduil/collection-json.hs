@@ -3,14 +3,15 @@
 lockfile_version = 3
 
 [[tools."github:fourmolu/fourmolu"]]
-version = "0.21.0.0"
+version = "0.21.1.0"
 backend = "github:fourmolu/fourmolu"
-specifiers = ["0.21.0.0"]
+specifiers = ["0.21.1.0"]
 
 [tools."github:fourmolu/fourmolu"."platforms.linux-x64"]
-checksum = "sha256:aadf6931653df7b96f52014cf8eb4285a3e8778cd0b531499fc3ee013e1e00c7"
-url = "https://github.com/fourmolu/fourmolu/releases/download/v0.21.0.0/fourmolu-0.21.0.0-linux-x86_64.zip"
-url_api = "https://api.github.com/repos/fourmolu/fourmolu/releases/assets/606689202"
+checksum = "sha256:8760ac5ab3f266b1f4087fffb76df5ce266c5f8486ee7c573b8efb18700501dd"
+checksum_source = "mise-versions"
+url = "https://github.com/fourmolu/fourmolu/releases/download/v0.21.1.0/fourmolu-0.21.1.0-linux-x86_64.zip"
+url_api = "https://api.github.com/repos/fourmolu/fourmolu/releases/assets/848135808"
 
 [[tools."github:ndmitchell/hlint"]]
 version = "3.10"
