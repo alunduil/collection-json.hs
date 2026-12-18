@@ -331,7 +331,7 @@ jobs:
   # job, so the ruleset requires this job directly.
   check-renovate-commits:
     name: Check Renovate branch commits
-    uses: alunduil/renovate-config/.github/workflows/check-renovate-commits.yml@aed17ae2b0fe9cec8bdefa0c783ce9851049638f # main
+    uses: alunduil/renovate-config/.github/workflows/check-renovate-commits.yml@2ecd2080fe7cb0d213c1aef01662e875709bfa05 # main
     permissions:
       contents: read
       pull-requests: read
