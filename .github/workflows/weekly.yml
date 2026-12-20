@@ -88,44 +88,31 @@ jobs:
       issues: write
 
     steps:
-      - name: Write drift issue
-        env:
-          EXPECTED: ${{ needs.drift.outputs.expected }}
-          TESTED: ${{ needs.drift.outputs.tested }}
-        run: |
-          {
-            echo "\`tested-with\` should list every GHC major series that"
-            echo "upstream still supports (policy: #141)."
-            echo
-            echo "| Source | Series |"
-            echo "| --- | --- |"
-            echo "| Expected (endoflife.date, not end-of-life) | $EXPECTED |"
-            echo "| \`tested-with\` (\`collection-json.cabal\`) | $TESTED |"
-            echo
-            echo "Update \`tested-with\`, then bump per PVP"
-            echo "(CI/packaging-only is a patch)."
-          } > ghc-drift-issue.md
-
       # The script matches the open issue by title, so a retitle orphans an
       # open issue.
       - name: File or refresh drift issue
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           TITLE: GHC series in tested-with out of date
-          CONTENT_FILEPATH: ghc-drift-issue.md
-          LABELS: infrastructure
+          LABEL: infrastructure
+          BODY: |
+            `tested-with` should list every GHC major series that
+            upstream still supports (policy: #141).
+
+            | Source | Series |
+            | --- | --- |
+            | Expected (endoflife.date, not end-of-life) | ${{ needs.drift.outputs.expected }} |
+            | `tested-with` (`collection-json.cabal`) | ${{ needs.drift.outputs.tested }} |
+
+            Update `tested-with`, then bump per PVP
+            (CI/packaging-only is a patch).
         with:
           script: &file-issue |
-            const fs = require('fs');
-
             // GitHub rejects longer issue bodies.
             const MAX_BODY_LENGTH = 65_536;
 
             const title = process.env.TITLE;
-            const labels = process.env.LABELS.split(',').map((label) => label.trim());
-            const body = fs
-              .readFileSync(process.env.CONTENT_FILEPATH, 'utf8')
-              .slice(0, MAX_BODY_LENGTH);
+            const body = process.env.BODY.slice(0, MAX_BODY_LENGTH);
 
             const openIssues = await github.paginate(
               github.rest.issues.listForRepo,
@@ -149,7 +136,7 @@ jobs:
                 ...context.repo,
                 title,
                 body,
-                labels,
+                labels: [process.env.LABEL],
               });
               core.info(`Created issue #${created.number}`);
             }
@@ -214,17 +201,11 @@ jobs:
       issues: write
 
     steps:
-      - name: Write broken-links issue
-        env:
-          REPORT: ${{ needs.links.outputs.report }}
-        run: |
-          printf '%s\n' "$REPORT" > broken-links-issue.md
-
       - name: File or refresh broken-links issue
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           TITLE: Broken links detected
-          CONTENT_FILEPATH: broken-links-issue.md
-          LABELS: documentation
+          LABEL: documentation
+          BODY: ${{ needs.links.outputs.report }}
         with:
           script: *file-issue
