@@ -94,11 +94,6 @@ jobs:
           TESTED: ${{ needs.drift.outputs.tested }}
         run: |
           {
-            echo "---"
-            echo "title: GHC series in tested-with out of date"
-            echo "labels:"
-            echo "  - infrastructure"
-            echo "---"
             echo "\`tested-with\` should list every GHC major series that"
             echo "upstream still supports (policy: #141)."
             echo
@@ -111,15 +106,53 @@ jobs:
             echo "(CI/packaging-only is a patch)."
           } > ghc-drift-issue.md
 
-      # update_existing matches the open issue by title, so a retitle
-      # orphans an open drift issue.
+      # The script matches the open issue by title, so a retitle orphans an
+      # open issue.
       - name: File or refresh drift issue
-        uses: JasonEtco/create-an-issue@1b14a70e4d8dc185e5cc76d3bec9eab20257b2c5 # v2.9.2
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          TITLE: GHC series in tested-with out of date
+          CONTENT_FILEPATH: ghc-drift-issue.md
+          LABELS: infrastructure
         with:
-          filename: ghc-drift-issue.md
-          update_existing: true
+          script: &file-issue |
+            const fs = require('fs');
+
+            // GitHub rejects longer issue bodies.
+            const MAX_BODY_LENGTH = 65_536;
+
+            const title = process.env.TITLE;
+            const labels = process.env.LABELS.split(',').map((label) => label.trim());
+            const body = fs
+              .readFileSync(process.env.CONTENT_FILEPATH, 'utf8')
+              .slice(0, MAX_BODY_LENGTH);
+
+            const openIssues = await github.paginate(
+              github.rest.issues.listForRepo,
+              { ...context.repo, state: 'open', per_page: 100 },
+            );
+            // The API also lists pull requests. A looser title match could
+            // overwrite an unrelated issue.
+            const report = openIssues.find(
+              (issue) => !issue.pull_request && issue.title === title,
+            );
+
+            if (report) {
+              await github.rest.issues.update({
+                ...context.repo,
+                issue_number: report.number,
+                body,
+              });
+              core.info(`Updated issue #${report.number}`);
+            } else {
+              const { data: created } = await github.rest.issues.create({
+                ...context.repo,
+                title,
+                body,
+                labels,
+              });
+              core.info(`Created issue #${created.number}`);
+            }
 
   links:
     name: Check links
@@ -185,19 +218,13 @@ jobs:
         env:
           REPORT: ${{ needs.links.outputs.report }}
         run: |
-          {
-            echo "---"
-            echo "title: Broken links detected"
-            echo "labels:"
-            echo "  - documentation"
-            echo "---"
-            printf '%s\n' "$REPORT"
-          } > broken-links-issue.md
+          printf '%s\n' "$REPORT" > broken-links-issue.md
 
       - name: File or refresh broken-links issue
-        uses: JasonEtco/create-an-issue@1b14a70e4d8dc185e5cc76d3bec9eab20257b2c5 # v2.9.2
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          TITLE: Broken links detected
+          CONTENT_FILEPATH: broken-links-issue.md
+          LABELS: documentation
         with:
-          filename: broken-links-issue.md
-          update_existing: true
+          script: *file-issue
