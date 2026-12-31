@@ -24,14 +24,15 @@ url = "https://github.com/ndmitchell/hlint/releases/download/v3.10/hlint-3.10-x8
 url_api = "https://api.github.com/repos/ndmitchell/hlint/releases/assets/225694248"
 
 [[tools.lychee]]
-version = "0.24.2"
+version = "0.25.0"
 backend = "aqua:lycheeverse/lychee"
-specifiers = ["0.24.2"]
+specifiers = ["0.25.0"]
 
 [tools.lychee."platforms.linux-x64"]
-checksum = "sha256:1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a"
-url = "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/lycheeverse/lychee/releases/assets/409959156"
+checksum = "sha256:740b9737c542a8fb3f78e1c56542b72963b510c7183c2af15730d6f050d6481f"
+checksum_source = "mise-versions"
+url = "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.25.0/lychee-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/lycheeverse/lychee/releases/assets/955240353"
 
 [[tools.reviewdog]]
 version = "0.21.3"

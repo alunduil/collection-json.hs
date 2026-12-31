@@ -6,5 +6,5 @@ lockfile_platforms = ["linux-x64"]
 [tools]
 "github:fourmolu/fourmolu" = "0.21.1.0"
 "github:ndmitchell/hlint" = "3.10"
-lychee = "0.24.2"
+lychee = "0.25.0"
 reviewdog = "0.21.3"
